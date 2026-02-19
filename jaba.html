@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Word Scramble</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5e63 0%, #0d8b83 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(to right, #ffd700, #ff9800);
+            color: #1a5e63;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .scramble-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+        }
+        
+        .scrambled-word {
+            font-size: 2.2rem;
+            letter-spacing: 3px;
+            margin: 15px 0;
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .hint-container {
+            margin: 15px 0;
+            width: 100%;
+        }
+        
+        .hint-image {
+            width: 200px;
+            height: 150px;
+            margin: 0 auto;
+            background-color: #2c7d7e;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hint-image i {
+            font-size: 5rem;
+            color: #ffd700;
+        }
+        
+        .hint-text {
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .input-container {
+            width: 100%;
+            margin: 15px 0;
+        }
+        
+        input {
+            width: 70%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1a5e63;
+            font-size: 1.1rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feedback {
+            height: 30px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .correct {
+            color: #7cff79;
+        }
+        
+        .incorrect {
+            color: #ff5252;
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .result-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .result-message {
+            font-size: 2rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .scrambled-word {
+                font-size: 1.8rem;
+            }
+            
+            input {
+                width: 90%;
+            }
+            
+            .difficulty-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Islamic Word Scramble</h1>
+        
+        <div class="game-info">
+            <p>Unscramble the word related to Islam. Use the picture as a hint!</p>
+            <p>Select a difficulty level to begin:</p>
+        </div>
+        
+        <div class="difficulty-buttons">
+            <button id="easy-btn">Easy</button>
+            <button id="medium-btn">Medium</button>
+            <button id="hard-btn">Hard</button>
+        </div>
+        
+        <div id="game-screen" class="game-screen">
+            <div class="scramble-container">
+                <h2>Unscramble this word:</h2>
+                <div id="scrambled-word" class="scrambled-word">LOADING...</div>
+            </div>
+            
+            <div class="hint-container">
+                <h3>Hint:</h3>
+                <div class="hint-image">
+                    <i id="hint-icon" class="fas fa-mosque"></i>
+                </div>
+                <p id="hint-text" class="hint-text">A place of worship for Muslims</p>
+            </div>
+            
+            <div class="input-container">
+                <input type="text" id="user-guess" placeholder="Enter your guess">
+                <button id="submit-btn">Submit</button>
+                <button id="hint-btn">Hint</button>
+            </div>
+            
+            <div id="feedback" class="feedback"></div>
+            
+            <div class="score-container">
+                <div>Score: <span id="score">0</span></div>
+                <div>Level: <span id="level">Easy</span></div>
+            </div>
+        </div>
+        
+        <div id="result-screen" class="result-screen">
+            <div class="result-message" id="result-message">Congratulations!</div>
+            <p>You scored <span id="final-score">0</span> points!</p>
+            <button id="play-again-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data for each difficulty level
+        const gameData = {
+            easy: [
+                {
+                    word: "MOSQUE",
+                    scrambled: "OQMSUE",
+                    hint: "A place of worship for Muslims",
+                    icon: "mosque"
+                },
+                {
+                    word: "PRAYER",
+                    scrambled: "YRAPRE",
+                    hint: "Act of communicating with Allah",
+                    icon: "praying-hands"
+                },
+                {
+                    word: "QURAN",
+                    scrambled: "QUNAR",
+                    hint: "Holy book of Islam",
+                    icon: "book-quran"
+                },
+                {
+                    word: "FASTING",
+                    scrambled: "FGNTSAI",
+                    hint: "Abstaining from food and drink from dawn to sunset",
+                    icon: "moon"
+                },
+                {
+                    word: "PROPHET",
+                    scrambled: "PRTPHEO",
+                    hint: "A messenger of Allah",
+                    icon: "user"
+                }
+            ],
+            medium: [
+                {
+                    word: "RAMADAN",
+                    scrambled: "MARDANA",
+                    hint: "Holy month of fasting",
+                    icon: "moon"
+                },
+                {
+                    word: "HAJJ",
+                    scrambled: "JHAJ",
+                    hint: "Pilgrimage to Mecca",
+                    icon: "kaaba"
+                },
+                {
+                    word: "SALAH",
+                    scrambled: "SALHA",
+                    hint: "Islamic prayer performed five times daily",
+                    icon: "praying-hands"
+                },
+                {
+                    word: "ZAKAT",
+                    scrambled: "ZAKTA",
+                    hint: "Obligatory charity in Islam",
+                    icon: "hands-holding-heart"
+                },
+                {
+                    word: "IMAM",
+                    scrambled: "MIAM",
+                    hint: "Person who leads prayers in a mosque",
+                    icon: "user"
+                }
+            ],
+            hard: [
+                {
+                    word: "TAWHEED",
+                    scrambled: "TEWDAHE",
+                    hint: "Oneness of God in Islam",
+                    icon: "star-and-crescent"
+                },
+                {
+                    word: "SUNNAH",
+                    scrambled: "SUNNAH",
+                    hint: "Practices of the Prophet Muhammad",
+                    icon: "book-open"
+                },
+                {
+                    word: "SHARIAAH",
+                    scrambled: "HARAIASH",
+                    hint: "Islamic religious law",
+                    icon: "scale-balanced"
+                },
+                {
+                    word: "KHALIFA",
+                    scrambled: "KAHFIAL",
+                    hint: "Successor to the Prophet Muhammad",
+                    icon: "crown"
+                },
+                {
+                    word: "SAHABA",
+                    scrambled: "SAHBAA",
+                    hint: "Companions of the Prophet Muhammad",
+                    icon: "users"
+                }
+            ]
+        };
+
+        // Game variables
+        let currentLevel = 'easy';
+        let currentWordIndex = 0;
+        let score = 0;
+        let words = [];
+
+        // DOM elements
+        const easyBtn = document.getElementById('easy-btn');
+        const mediumBtn = document.getElementById('medium-btn');
+        const hardBtn = document.getElementById('hard-btn');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const scrambledWord = document.getElementById('scrambled-word');
+        const hintIcon = document.getElementById('hint-icon');
+        const hintText = document.getElementById('hint-text');
+        const userGuess = document.getElementById('user-guess');
+        const submitBtn = document.getElementById('submit-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const feedback = document.getElementById('feedback');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const resultMessage = document.getElementById('result-message');
+        const finalScore = document.getElementById('final-score');
+        const playAgainBtn = document.getElementById('play-again-btn');
+
+        // Event listeners
+        easyBtn.addEventListener('click', () => startGame('easy'));
+        mediumBtn.addEventListener('click', () => startGame('medium'));
+        hardBtn.addEventListener('click', () => startGame('hard'));
+        submitBtn.addEventListener('click', checkGuess);
+        hintBtn.addEventListener('click', showHint);
+        userGuess.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkGuess();
+        });
+        playAgainBtn.addEventListener('click', () => {
+            resultScreen.style.display = 'none';
+            document.querySelector('.difficulty-buttons').style.display = 'flex';
+        });
+
+        // Start the game with selected difficulty
+        function startGame(level) {
+            currentLevel = level;
+            words = [...gameData[level]];
+            currentWordIndex = 0;
+            score = 0;
+            
+            document.querySelector('.difficulty-buttons').style.display = 'none';
+            gameScreen.style.display = 'flex';
+            resultScreen.style.display = 'none';
+            
+            scoreDisplay.textContent = score;
+            levelDisplay.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+            
+            loadWord();
+        }
+
+        // Load the current word
+        function loadWord() {
+            if (currentWordIndex >= words.length) {
+                endGame();
+                return;
+            }
+            
+            const currentWord = words[currentWordIndex];
+            scrambledWord.textContent = currentWord.scrambled;
+            hintIcon.className = `fas fa-${currentWord.icon}`;
+            hintText.textContent = currentWord.hint;
+            userGuess.value = '';
+            feedback.textContent = '';
+            feedback.className = 'feedback';
+        }
+
+        // Check the user's guess
+        function checkGuess() {
+            const guess = userGuess.value.trim().toUpperCase();
+            const correctWord = words[currentWordIndex].word;
+            
+            if (guess === '') {
+                feedback.textContent = 'Please enter a guess';
+                feedback.className = 'feedback incorrect';
+                return;
+            }
+            
+            if (guess === correctWord) {
+                feedback.textContent = 'Correct! Well done!';
+                feedback.className = 'feedback correct';
+                score += currentLevel === 'easy' ? 10 : currentLevel === 'medium' ? 20 : 30;
+                scoreDisplay.textContent = score;
+                
+                setTimeout(() => {
+                    currentWordIndex++;
+                    loadWord();
+                }, 1500);
+            } else {
+                feedback.textContent = 'Incorrect. Try again!';
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        // Show an additional hint
+        function showHint() {
+            const currentWord = words[currentWordIndex].word;
+            const hintLength = Math.floor(currentWord.length / 2);
+            const hint = currentWord.substring(0, hintLength) + 
+                        '_'.repeat(currentWord.length - hintLength);
+            
+            feedback.textContent = `Hint: ${hint}`;
+            feedback.className = 'feedback';
+            
+            // Deduct points for using a hint
+            score = Math.max(0, score - 5);
+            scoreDisplay.textContent = score;
+        }
+
+        // End the game
+        function endGame() {
+            gameScreen.style.display = 'none';
+            resultScreen.style.display = 'flex';
+            
+            finalScore.textContent = score;
+            
+            if (score >= 100) {
+                resultMessage.textContent = 'Masha Allah! Excellent!';
+            } else if (score >= 60) {
+                resultMessage.textContent = 'Well done!';
+            } else {
+                resultMessage.textContent = 'Good effort! Try again!';
+            }
+        }
+    </script>
+</body>
+</html>

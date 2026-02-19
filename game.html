@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Knowledge Collector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d8b4e 0%, #085b34 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 900px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .islamic-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(13, 139, 78, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 20%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        h1 {
+            color: #085b34;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            color: #0d8b4e;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .game-area {
+            width: 100%;
+            height: 400px;
+            background-color: #e8f5ee;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 3px solid #0d8b4e;
+        }
+        
+        .character {
+            width: 60px;
+            height: 80px;
+            background-color: #085b34;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 0 0;
+            overflow: hidden;
+        }
+        
+        .character::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #ffd700;
+            border-radius: 50%;
+            top: 10px;
+            left: 10px;
+        }
+        
+        .character::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 100px;
+            background-color: #0d8b4e;
+            border-radius: 50%;
+            top: 40px;
+            left: -10px;
+        }
+        
+        .item {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-size: 70%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .tasbeeh {
+            background-color: #d4af37;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="16" r="2"/></svg>');
+        }
+        
+        .dates {
+            background-color: #8B4513;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M12 2L2 7l10 5 10-5-10-5zm0 2.5L20 7l-8 4-8-4 8-4.5z"/></svg>');
+        }
+        
+        .holy-book {
+            background-color: #f8f8f8;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23085b34"><rect x="4" y="2" width="16" height="20" rx="1" stroke="%23085b34" stroke-width="0.5"/><line x1="8" y1="6" x2="16" y2="6" stroke="%23085b34" stroke-width="0.5"/><line x1="8" y1="10" x2="16" y2="10" stroke="%23085b34" stroke-width="0.5"/><line x1="8" y1="14" x2="16" y2="14" stroke="%23085b34" stroke-width="0.5"/></svg>');
+        }
+        
+        .prayer-mat {
+            background-color: #0d8b4e;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><rect x="4" y="4" width="16" height="16" rx="1" stroke="white" stroke-width="0.5"/><line x1="12" y1="4" x2="12" y2="20" stroke="white" stroke-width="0.5"/><line x1="4" y1="12" x2="20" y2="12" stroke="white" stroke-width="0.5"/></svg>');
+        }
+        
+        .devil {
+            background-color: #dc3545;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="black"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/><path d="M7.1 10.18c.22-.33.63-.54 1.08-.54.55 0 1 .45 1 1s-.45 1-1 1c-.06 0-.12 0-.18-.02-.33-.06-.65-.32-.82-.65-.22-.33-.13-.75.08-1.08.21-.33.63-.54 1.08-.54.55 0 1 .45 1 1s-.45 1-1 1c-.06 0-.12 0-.18-.02-.33-.06-.65-.32-.82-.65-.22-.33-.13-.75.08-1.08zm9.52 4.46c-.21.33-.63.54-1.08.54-.55 0-1-.45-1-1s.45-1 1-1c.06 0 .12 0 .18.02.33.06.65.32.82.65.22.33.13.75-.08 1.08-.21.33-.63.54-1.08.54-.55 0-1-.45-1-1s.45-1 1-1c.06 0 .12 0 .18.02.33.06.65.32.82.65.22.33.13.75-.08 1.08zM16 8H8v2h8V8z"/></svg>');
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background-color: #0d8b4e;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(13, 139, 78, 0.3);
+        }
+        
+        .btn:hover {
+            background-color: #085b34;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(13, 139, 78, 0.4);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .score, .lives, .level, .timer {
+            background-color: #e8f5ee;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #085b34;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            margin: 5px;
+        }
+        
+        .timer.warning {
+            color: #dc3545;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .hadith-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            display: none;
+        }
+        
+        .hadith-content {
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #085b34;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .hadith-reference {
+            text-align: right;
+            font-weight: bold;
+            color: #0d8b4e;
+        }
+        
+        .close-hadith {
+            background-color: #0d8b4e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .instructions {
+            background-color: #e8f5ee;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #085b34;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .instructions li::before {
+            content: '•';
+            color: #0d8b4e;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            display: none;
+        }
+        
+        .game-over h2 {
+            color: #085b34;
+            margin-bottom: 20px;
+        }
+        
+        .game-over p {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+            
+            .game-area {
+                height: 300px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="islamic-pattern"></div>
+        
+        <h1>Islamic Knowledge Collector</h1>
+        <p class="subtitle">Collect Islamic items to earn points and learn hadiths. Avoid the negative elements!</p>
+        
+        <div class="game-container">
+            <div class="stats">
+                <div class="score">Score: <span id="score">0</span></div>
+                <div class="lives">Lives: <span id="lives">3</span></div>
+                <div class="level">Level: <span id="level">1</span></div>
+                <div class="timer">Time: <span id="time">01:00</span></div>
+            </div>
+            
+            <div class="game-area" id="game-area">
+                <div class="character" id="character"></div>
+                <!-- Items will be generated here -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="left-btn">← Left</button>
+                <button class="btn" id="start-btn">Start Game</button>
+                <button class="btn" id="right-btn">Right →</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <ul>
+                <li>Use the Left and Right buttons to move the character</li>
+                <li>Collect Islamic items (Tasbeeh, Dates, Holy Book, Prayer Mat) to earn points</li>
+                <li>Each collected item will show a beneficial hadith</li>
+                <li>Avoid the red devil items - they will reduce your score and show a warning hadith</li>
+                <li>You have 3 lives and 1 minute to collect as many items as possible</li>
+                <li>If you collect 3 devil items or time runs out, the game is over</li>
+            </ul>
+        </div>
+        
+        <div class="hadith-popup" id="hadith-popup">
+            <div class="hadith-content" id="hadith-text"></div>
+            <div class="hadith-reference" id="hadith-reference"></div>
+            <button class="close-hadith" id="close-hadith">Continue</button>
+        </div>
+        
+        <div class="game-over" id="game-over">
+            <h2>Game Over!</h2>
+            <p>Your final score: <span id="final-score">0</span></p>
+            <button class="btn" id="play-again-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+        let gameRunning = false;
+        let gameSpeed = 2;
+        let characterPosition = 50; // Percentage from left
+        let items = [];
+        let itemInterval;
+        let timeLeft = 60; // 1 minute timer
+        let timerInterval;
+        
+        // DOM elements
+        const gameArea = document.getElementById('game-area');
+        const character = document.getElementById('character');
+        const scoreElement = document.getElementById('score');
+        const livesElement = document.getElementById('lives');
+        const levelElement = document.getElementById('level');
+        const timeElement = document.getElementById('time');
+        const timerElement = document.querySelector('.timer');
+        const startBtn = document.getElementById('start-btn');
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+        const hadithPopup = document.getElementById('hadith-popup');
+        const hadithText = document.getElementById('hadith-text');
+        const hadithReference = document.getElementById('hadith-reference');
+        const closeHadith = document.getElementById('close-hadith');
+        const gameOverScreen = document.getElementById('game-over');
+        const finalScoreElement = document.getElementById('final-score');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        
+        // Hadith database
+        const positiveHadiths = [
+            {
+                text: "The best among you are those who have the best manners and character.",
+                reference: "Sahih al-Bukhari"
+            },
+            {
+                text: "A Muslim is the one from whose tongue and hand other Muslims are safe.",
+                reference: "Sahih al-Bukhari"
+            },
+            {
+                text: "The strong is not the one who overcomes the people by his strength, but the strong is the one who controls himself while in anger.",
+                reference: "Sahih al-Bukhari"
+            },
+            {
+                text: "Kindness is a mark of faith, and whoever has not kindness has not faith.",
+                reference: "Sahih Muslim"
+            },
+            {
+                text: "The world is green and beautiful, and Allah has appointed you as His stewards over it.",
+                reference: "Sahih Muslim"
+            },
+            {
+                text: "Seek knowledge from the cradle to the grave.",
+                reference: "Sahih Muslim"
+            },
+            {
+                text: "The best of you are those who learn the Quran and teach it.",
+                reference: "Sahih al-Bukhari"
+            },
+            {
+                text: "Allah is gentle and loves gentleness in all matters.",
+                reference: "Sahih al-Bukhari"
+            }
+        ];
+        
+        const negativeHadiths = [
+            {
+                text: "Beware of suspicion, for suspicion is the worst of false tales.",
+                reference: "Sahih al-Bukhari"
+            },
+            {
+                text: "The worst of people are those who are bad-mannered and ill-tempered.",
+                reference: "Sahih Muslim"
+            },
+            {
+                text: "A person who cheats is not one of us.",
+                reference: "Sahih Muslim"
+            },
+            {
+                text: "The worst of all meals is the meal of the wedding feast from which the poor are excluded.",
+                reference: "Sahih Muslim"
+            },
+            {
+                text: "The worst of people are those who harm others with their tongues and hands.",
+                reference: "Sahih al-Bukhari"
+            },
+            {
+                text: "Verily, anger spoils faith as aloes spoils honey.",
+                reference: "Sunan Abi Dawud"
+            },
+            {
+                text: "The worst of lies are those where a person falsely claims to have seen a dream.",
+                reference: "Sahih al-Bukhari"
+            }
+        ];
+        
+        // Initialize game
+        function initGame() {
+            score = 0;
+            lives = 3;
+            level = 1;
+            gameSpeed = 2;
+            characterPosition = 50;
+            items = [];
+            timeLeft = 60;
+            
+            updateUI();
+            updateTimerDisplay();
+            gameRunning = true;
+            timerElement.classList.remove('warning');
+            
+            // Clear any existing items
+            const existingItems = document.querySelectorAll('.item');
+            existingItems.forEach(item => item.remove());
+            
+            // Start generating items
+            itemInterval = setInterval(createItem, 1500);
+            
+            // Start the timer
+            startTimer();
+            
+            // Update game state
+            requestAnimationFrame(updateGame);
+        }
+        
+        // Start the countdown timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameRunning) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        endGame("Time's up!");
+                    } else if (timeLeft <= 10) {
+                        timerElement.classList.add('warning');
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Create a new falling item
+        function createItem() {
+            if (!gameRunning) return;
+            
+            const item = document.createElement('div');
+            item.classList.add('item');
+            
+            // Randomly decide item type (80% positive, 20% negative)
+            const isPositive = Math.random() < 0.8;
+            
+            if (isPositive) {
+                // Random positive item
+                const positiveItems = ['tasbeeh', 'dates', 'holy-book', 'prayer-mat'];
+                const randomItem = positiveItems[Math.floor(Math.random() * positiveItems.length)];
+                item.classList.add(randomItem);
+                item.dataset.type = 'positive';
+            } else {
+                // Negative item
+                item.classList.add('devil');
+                item.dataset.type = 'negative';
+            }
+            
+            // Random horizontal position
+            const leftPos = Math.random() * 90;
+            item.style.left = `${leftPos}%`;
+            item.style.top = '0px';
+            
+            gameArea.appendChild(item);
+            items.push(item);
+        }
+        
+        // Update game state
+        function updateGame() {
+            if (!gameRunning) return;
+            
+            // Move items down
+            items.forEach((item, index) => {
+                const top = parseFloat(item.style.top || 0);
+                const newTop = top + gameSpeed;
+                
+                // Remove items that have fallen off the screen
+                if (newTop > gameArea.offsetHeight) {
+                    item.remove();
+                    items.splice(index, 1);
+                    return;
+                }
+                
+                item.style.top = `${newTop}px`;
+                
+                // Check for collisions
+                if (checkCollision(character, item)) {
+                    handleCollision(item);
+                    item.remove();
+                    items.splice(index, 1);
+                }
+            });
+            
+            // Update character position
+            character.style.left = `${characterPosition}%`;
+            
+            // Continue game loop
+            requestAnimationFrame(updateGame);
+        }
+        
+        // Check collision between character and item
+        function checkCollision(char, item) {
+            const charRect = char.getBoundingClientRect();
+            const itemRect = item.getBoundingClientRect();
+            
+            return !(
+                itemRect.bottom < charRect.top ||
+                itemRect.top > charRect.bottom ||
+                itemRect.right < charRect.left ||
+                itemRect.left > charRect.right
+            );
+        }
+        
+        // Handle collision with item
+        function handleCollision(item) {
+            if (item.dataset.type === 'positive') {
+                // Positive item collected
+                score += 10;
+                showHadith(true);
+            } else {
+                // Negative item collected
+                score = Math.max(0, score - 5);
+                lives--;
+                showHadith(false);
+                
+                // Check for game over
+                if (lives <= 0) {
+                    endGame("You've lost all lives!");
+                }
+            }
+            
+            updateUI();
+        }
+        
+        // Show hadith popup
+        function showHadith(isPositive) {
+            const hadiths = isPositive ? positiveHadiths : negativeHadiths;
+            const randomHadith = hadiths[Math.floor(Math.random() * hadiths.length)];
+            
+            hadithText.textContent = randomHadith.text;
+            hadithReference.textContent = `- ${randomHadith.reference}`;
+            
+            hadithPopup.style.display = 'block';
+            gameRunning = false;
+        }
+        
+        // Update UI elements
+        function updateUI() {
+            scoreElement.textContent = score;
+            livesElement.textContent = lives;
+            levelElement.textContent = level;
+        }
+        
+        // End game
+        function endGame(reason) {
+            gameRunning = false;
+            clearInterval(itemInterval);
+            clearInterval(timerInterval);
+            
+            finalScoreElement.textContent = score;
+            gameOverScreen.style.display = 'block';
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', () => {
+            if (!gameRunning) {
+                initGame();
+                startBtn.textContent = 'Restart Game';
+                gameOverScreen.style.display = 'none';
+            } else {
+                clearInterval(itemInterval);
+                clearInterval(timerInterval);
+                initGame();
+            }
+        });
+        
+        leftBtn.addEventListener('mousedown', () => {
+            if (gameRunning) {
+                const moveLeft = setInterval(() => {
+                    characterPosition = Math.max(0, characterPosition - 1);
+                }, 16);
+                
+                leftBtn.addEventListener('mouseup', () => clearInterval(moveLeft));
+                leftBtn.addEventListener('mouseleave', () => clearInterval(moveLeft));
+            }
+        });
+        
+        rightBtn.addEventListener('mousedown', () => {
+            if (gameRunning) {
+                const moveRight = setInterval(() => {
+                    characterPosition = Math.min(95, characterPosition + 1);
+                }, 16);
+                
+                rightBtn.addEventListener('mouseup', () => clearInterval(moveRight));
+                rightBtn.addEventListener('mouseleave', () => clearInterval(moveRight));
+            }
+        });
+        
+        closeHadith.addEventListener('click', () => {
+            hadithPopup.style.display = 'none';
+            gameRunning = true;
+            requestAnimationFrame(updateGame);
+        });
+        
+        playAgainBtn.addEventListener('click', () => {
+            gameOverScreen.style.display = 'none';
+            initGame();
+        });
+        
+        // Touch controls for mobile
+        leftBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (gameRunning) {
+                const moveLeft = setInterval(() => {
+                    characterPosition = Math.max(0, characterPosition - 1);
+                }, 16);
+                
+                leftBtn.addEventListener('touchend', () => clearInterval(moveLeft));
+            }
+        });
+        
+        rightBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (gameRunning) {
+                const moveRight = setInterval(() => {
+                    characterPosition = Math.min(95, characterPosition + 1);
+                }, 16);
+                
+                rightBtn.addEventListener('touchend', () => clearInterval(moveRight));
+            }
+        });
+    </script>
+</body>
+</html>

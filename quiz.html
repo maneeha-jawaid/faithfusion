@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Knowledge Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d8b4e 0%, #085b34 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .islamic-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(13, 139, 78, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 20%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        h1 {
+            color: #085b34;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            color: #0d8b4e;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .screen {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+        
+        #start-screen {
+            display: block;
+        }
+        
+        .btn {
+            background-color: #0d8b4e;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(13, 139, 78, 0.3);
+        }
+        
+        .btn:hover {
+            background-color: #085b34;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(13, 139, 78, 0.4);
+        }
+        
+        .option-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 15px 20px;
+            margin: 10px 0;
+            background-color: #f8f8f8;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+        
+        .option-btn:hover {
+            background-color: #e8f5ee;
+            border-color: #0d8b4e;
+        }
+        
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option-btn.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .progress-container {
+            background-color: #e8e8e8;
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #0d8b4e;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .score-container {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            color: #085b34;
+            font-weight: bold;
+        }
+        
+        .feedback {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #0d8b4e;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #085b34;
+        }
+        
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0d8b4e;
+            margin: 20px 0;
+        }
+        
+        .result-feedback {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .question-number {
+            color: #0d8b4e;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .next-btn {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+            
+            .option-btn {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="islamic-pattern"></div>
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen">
+            <h1>Islamic Knowledge Challenge</h1>
+            <p class="subtitle">Test your knowledge about Islam and learn something new!</p>
+            <p style="margin-bottom: 20px;">Answer multiple-choice questions about Islamic history, beliefs, and practices.</p>
+            <button id="start-btn" class="btn">Start Quiz</button>
+        </div>
+        
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <h1>Islamic Knowledge Challenge</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="score-container">Score: <span id="score">0</span></div>
+            <div class="question-number">Question <span id="question-number">1</span>/<span id="total-questions">5</span></div>
+            <div class="question-text" id="question-text">What is the first month of the Islamic calendar?</div>
+            
+            <div id="options-container">
+                <!-- Options will be inserted here by JavaScript -->
+            </div>
+            
+            <div id="feedback" class="feedback"></div>
+            
+            <button id="next-btn" class="btn next-btn">Next Question</button>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen">
+            <i class="fas fa-star result-icon"></i>
+            <h2 class="result-title">Quiz Completed!</h2>
+            <div class="result-score"><span id="final-score">0</span>/<span id="max-score">5</span></div>
+            <p class="result-feedback" id="result-feedback">Well done!</p>
+            <button id="restart-btn" class="btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions
+        const questions = [
+            {
+                question: "What is the first month of the Islamic calendar?",
+                options: ["Rajab", "Muharram", "Ramadan", "Sha'ban"],
+                correct: 1,
+                explanation: "Muharram is the first month of the Islamic calendar. It is one of the four sacred months in Islam."
+            },
+            {
+                question: "How many pillars of Islam are there?",
+                options: ["4", "5", "6", "7"],
+                correct: 1,
+                explanation: "There are 5 pillars of Islam: Shahada (faith), Salah (prayer), Zakat (charity), Sawm (fasting), and Hajj (pilgrimage)."
+            },
+            {
+                question: "Which city is considered the holiest in Islam?",
+                options: ["Medina", "Mecca", "Jerusalem", "Baghdad"],
+                correct: 1,
+                explanation: "Mecca is considered the holiest city in Islam as it is the birthplace of Prophet Muhammad and home to the Kaaba."
+            },
+            {
+                question: "What is the name of the Islamic law?",
+                options: ["Sharia", "Sunna", "Fiqh", "Hadith"],
+                correct: 0,
+                explanation: "Sharia is the Islamic religious law derived from the Quran and the teachings of Prophet Muhammad."
+            },
+            {
+                question: "Which angel is responsible for delivering revelations to the prophets?",
+                options: ["Mikail (Michael)", "Israfil", "Izrail", "Jibril (Gabriel)"],
+                correct: 3,
+                explanation: "Jibril (Gabriel) is the angel responsible for delivering revelations from God to the prophets."
+            }
+        ];
+
+        // DOM elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreElement = document.getElementById('score');
+        const finalScoreElement = document.getElementById('final-score');
+        const maxScoreElement = document.getElementById('max-score');
+        const resultFeedback = document.getElementById('result-feedback');
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumber = document.getElementById('question-number');
+        const totalQuestions = document.getElementById('total-questions');
+        const feedbackElement = document.getElementById('feedback');
+
+        // Quiz state
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+
+        // Initialize the quiz
+        function initQuiz() {
+            totalQuestions.textContent = questions.length;
+            maxScoreElement.textContent = questions.length;
+            loadQuestion();
+        }
+
+        // Load current question
+        function loadQuestion() {
+            resetOptions();
+            const question = questions[currentQuestion];
+            questionText.textContent = question.question;
+            questionNumber.textContent = currentQuestion + 1;
+            
+            // Update progress bar
+            progressBar.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            // Create options
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Hide next button and feedback
+            nextBtn.style.display = 'none';
+            feedbackElement.style.display = 'none';
+        }
+
+        // Reset options styling
+        function resetOptions() {
+            optionsContainer.innerHTML = '';
+            feedbackElement.className = 'feedback';
+            feedbackElement.textContent = '';
+        }
+
+        // Handle option selection
+        function selectOption(index) {
+            if (selectedOption !== null) return; // Prevent re-selection
+            
+            selectedOption = index;
+            const options = document.querySelectorAll('.option-btn');
+            const question = questions[currentQuestion];
+            
+            // Disable all options
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Check if correct
+            if (index === question.correct) {
+                options[index].classList.add('correct');
+                score++;
+                scoreElement.textContent = score;
+                feedbackElement.textContent = "Correct! " + question.explanation;
+                feedbackElement.classList.add('correct');
+            } else {
+                options[index].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedbackElement.textContent = "Incorrect. " + question.explanation;
+                feedbackElement.classList.add('incorrect');
+            }
+            
+            feedbackElement.style.display = 'block';
+            nextBtn.style.display = 'inline-block';
+        }
+
+        // Move to next question
+        function nextQuestion() {
+            currentQuestion++;
+            selectedOption = null;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show results screen
+        function showResults() {
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            finalScoreElement.textContent = score;
+            
+            // Set feedback based on score
+            if (score === questions.length) {
+                resultFeedback.textContent = "Excellent! You have perfect knowledge of these Islamic facts!";
+            } else if (score >= questions.length * 0.7) {
+                resultFeedback.textContent = "Well done! You have good knowledge of Islam.";
+            } else if (score >= questions.length * 0.5) {
+                resultFeedback.textContent = "Good effort! Keep learning about Islam.";
+            } else {
+                resultFeedback.textContent = "Keep studying Islam to improve your knowledge.";
+            }
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            scoreElement.textContent = score;
+            resultsScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            loadQuestion();
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', () => {
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            initQuiz();
+        });
+
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+    </script>
+</body>
+</html>

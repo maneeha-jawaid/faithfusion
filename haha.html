@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Memory Matching Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d8b4e 0%, #085b34 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .islamic-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(13, 139, 78, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 20%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        h1 {
+            color: #085b34;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            color: #0d8b4e;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background-color: #e8f5ee;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #085b34;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            margin: 10px;
+            min-width: 120px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            color: #0d8b4e;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 10px;
+            margin: 0 auto 30px;
+            max-width: 500px;
+        }
+        
+        .card {
+            height: 100px;
+            background-color: #0d8b4e;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: white;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+        }
+        
+        .card-front {
+            background-color: #085b34;
+            transform: rotateY(180deg);
+        }
+        
+        .card-back {
+            background-color: #0d8b4e;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>');
+            background-size: 50%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched .card-front {
+            background-color: #d4edda;
+            color: #085b34;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .btn {
+            background-color: #0d8b4e;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(13, 139, 78, 0.3);
+        }
+        
+        .btn:hover {
+            background-color: #085b34;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(13, 139, 78, 0.4);
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f0f;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 101;
+            text-align: center;
+            display: none;
+        }
+        
+        .message h2 {
+            color: #085b34;
+            margin-bottom: 20px;
+        }
+        
+        .message p {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 600px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .card {
+                height: 80px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="islamic-pattern"></div>
+        
+        <h1>Islamic Memory Matching Game</h1>
+        <p class="subtitle">Match the Islamic symbols to win! Learn as you play.</p>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div>Moves</div>
+                <div class="stat-value" id="moves">0</div>
+            </div>
+            <div class="stat-box">
+                <div>Time</div>
+                <div class="stat-value" id="timer">00:00</div>
+            </div>
+            <div class="stat-box">
+                <div>Matches</div>
+                <div class="stat-value" id="matches">0/8</div>
+            </div>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <!-- Cards will be generated by JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="start-btn">Start Game</button>
+            <button class="btn" id="reset-btn">Reset Game</button>
+        </div>
+    </div>
+    
+    <div class="celebration" id="celebration"></div>
+    
+    <div class="message" id="message">
+        <h2>Congratulations!</h2>
+        <p>You've matched all the Islamic symbols!</p>
+        <p>Moves: <span id="final-moves">0</span> | Time: <span id="final-time">00:00</span></p>
+        <button class="btn" id="play-again-btn">Play Again</button>
+    </div>
+
+    <script>
+        // Islamic symbols for the game
+        const islamicSymbols = [
+            '☪', '🕌', '📿', '📖',
+            '🕋', '🌙', '🤲', '⭐'
+        ];
+
+        // Game variables
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let gameStarted = false;
+        let timer = 0;
+        let timerInterval;
+        
+        // DOM elements
+        const gameBoard = document.getElementById('game-board');
+        const movesElement = document.getElementById('moves');
+        const timerElement = document.getElementById('timer');
+        const matchesElement = document.getElementById('matches');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const celebrationElement = document.getElementById('celebration');
+        const messageElement = document.getElementById('message');
+        const finalMovesElement = document.getElementById('final-moves');
+        const finalTimeElement = document.getElementById('final-time');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        
+        // Initialize game
+        function initGame() {
+            // Create pairs of symbols
+            cards = [...islamicSymbols, ...islamicSymbols];
+            
+            // Shuffle the cards
+            shuffleCards();
+            
+            // Clear the game board
+            gameBoard.innerHTML = '';
+            
+            // Create card elements
+            cards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+                
+                const cardFront = document.createElement('div');
+                cardFront.className = 'card-front';
+                cardFront.innerHTML = symbol;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                
+                card.appendChild(cardFront);
+                card.appendChild(cardBack);
+                
+                card.addEventListener('click', () => flipCard(card));
+                
+                gameBoard.appendChild(card);
+            });
+            
+            // Reset game state
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            timer = 0;
+            gameStarted = false;
+            
+            // Update UI
+            movesElement.textContent = moves;
+            timerElement.textContent = '00:00';
+            matchesElement.textContent = `${matchedPairs}/8`;
+            
+            // Enable start button
+            startBtn.disabled = false;
+        }
+        
+        // Shuffle the cards using Fisher-Yates algorithm
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+        }
+        
+        // Start the game
+        function startGame() {
+            if (gameStarted) return;
+            
+            gameStarted = true;
+            startBtn.disabled = true;
+            
+            // Start timer
+            timerInterval = setInterval(() => {
+                timer++;
+                updateTimer();
+            }, 1000);
+        }
+        
+        // Update timer display
+        function updateTimer() {
+            const minutes = Math.floor(timer / 60).toString().padStart(2, '0');
+            const seconds = (timer % 60).toString().padStart(2, '0');
+            timerElement.textContent = `${minutes}:${seconds}`;
+        }
+        
+        // Flip a card
+        function flipCard(card) {
+            // Start game on first flip
+            if (!gameStarted) {
+                startGame();
+            }
+            
+            // Don't allow flipping if already flipped or matched
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+            
+            // Don't allow flipping more than 2 cards
+            if (flippedCards.length >= 2) {
+                return;
+            }
+            
+            // Flip the card
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            // Check for a match if two cards are flipped
+            if (flippedCards.length === 2) {
+                moves++;
+                movesElement.textContent = moves;
+                
+                setTimeout(checkMatch, 700);
+            }
+        }
+        
+        // Check if flipped cards match
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const symbol1 = card1.dataset.symbol;
+            const symbol2 = card2.dataset.symbol;
+            
+            if (symbol1 === symbol2) {
+                // Match found
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                matchesElement.textContent = `${matchedPairs}/8`;
+                
+                // Check if game is complete
+                if (matchedPairs === 8) {
+                    endGame();
+                }
+            } else {
+                // No match, flip cards back
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+            }
+            
+            // Clear flipped cards
+            flippedCards = [];
+        }
+        
+        // End the game
+        function endGame() {
+            // Stop the timer
+            clearInterval(timerInterval);
+            
+            // Show celebration
+            showCelebration();
+            
+            // Show message
+            finalMovesElement.textContent = moves;
+            finalTimeElement.textContent = timerElement.textContent;
+            messageElement.style.display = 'block';
+        }
+        
+        // Show celebration animation
+        function showCelebration() {
+            celebrationElement.style.display = 'block';
+            
+            // Create confetti
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = getRandomColor();
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                celebrationElement.appendChild(confetti);
+                
+                // Remove confetti after animation completes
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+            
+            // Hide celebration after 5 seconds
+            setTimeout(() => {
+                celebrationElement.style.display = 'none';
+                celebrationElement.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Get a random color for confetti
+        function getRandomColor() {
+            const colors = ['#0d8b4e', '#085b34', '#d4af37', '#ffd700', '#dc3545', '#0dcaf0'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', initGame);
+        playAgainBtn.addEventListener('click', () => {
+            messageElement.style.display = 'none';
+            initGame();
+        });
+        
+        // Initialize the game on load
+        initGame();
+    </script>
+</body>
+</html>

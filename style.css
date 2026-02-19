@@ -1,0 +1,239 @@
+/* style.css */
+
+/* General Styles */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Baloo Bhai 2', cursive; /* Applied a fun, kid-friendly font from Google Fonts */
+    background-color: #46a277; 
+    color: #333;
+}
+
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.page-section {
+    min-height: calc(100vh - 100px);
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* Custom scrollbar */
+.forum-posts {
+    max-height: 500px;
+    overflow-y: auto;
+}
+.forum-posts::-webkit-scrollbar {
+    width: 8px;
+}
+.forum-posts::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+.forum-posts::-webkit-scrollbar-thumb {
+    background: #e91e63; /* Pink scrollbar */
+    border-radius: 10px;
+}
+.forum-posts::-webkit-scrollbar-thumb:hover {
+    background: #c2185b; /* Darker pink on hover */
+}
+.forum-posts {
+    scrollbar-width: thin;
+    scrollbar-color: #e91e63 #f1f1f1;
+}
+
+/* Auth forms and general cards */
+.auth-form-container,
+.card-container,
+.dashboard-card,
+.lesson-card,
+.story-card {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.auth-form-container:hover,
+.card-container:hover,
+.dashboard-card:hover,
+.lesson-card:hover,
+.story-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.nav-link:hover {
+    transform: translateY(-2px);
+    color: #0d9488;
+}
+.nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+.btn-primary,
+.btn-secondary {
+    transition: all 0.3s ease-in-out;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Message box specific styles */
+#message-box {
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+}
+#message-box > div {
+    animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+@keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Avatar selection styles */
+.avatar-option {
+    cursor: pointer;
+    border-radius: 50%;
+    transition: all 0.2s ease-in-out;
+    border: 3px solid transparent;
+}
+.avatar-option.selected {
+    border-color: #2c735d; /* Light pink border for selected avatar */
+    transform: scale(1.1);
+}
+.avatar-option img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Game Card Styles */
+.game-card {
+    background-color: #ffffff;
+    border-radius: 1.5rem; /* More rounded */
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); /* Softer shadow */
+    transition: transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.game-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.game-card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #4A5568;
+    margin-bottom: 0.5rem;
+}
+
+.game-card-description {
+    font-size: 1rem;
+    color: #718096;
+}
+
+/* Card images */
+.card-image {
+    width: 100%;
+    height: 200px; /* Consistent height for images */
+    object-fit: cover;
+    border-top-left-radius: 1.5rem;
+    border-top-right-radius: 1.5rem;
+}
+
+/* Game canvas specific styles */
+canvas {
+    border-radius: 1rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    touch-action: none;
+    cursor: pointer;
+    background-color: #f0fdf4; /* A light, calming green */
+}
+
+/* Calligraphy tracing game */
+.canvas-container {
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+/* Quiz page styles */
+#quiz-questions-container h3 {
+    color: #2c5282;
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+#quiz-questions-container .option {
+    background-color: #f0fdf4; /* Light green background */
+    border: 2px solid #38a169; /* Green border */
+    border-radius: 9999px; /* Fully rounded corners */
+    padding: 0.75rem 1.5rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+#quiz-questions-container .option:hover {
+    background-color: #e6fffa; /* Lighter green on hover */
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+#quiz-questions-container .option.selected {
+    background-color: #d1f7c4; /* Selected background */
+    border-color: #2f855a; /* Darker green border for selected */
+}
+
+/* Hajj Simulator game */
+.hajj-simulator-stage {
+    min-height: 400px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 1rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    transition: background-image 0.5s ease-in-out;
+}
+
+.hajj-simulator-stage h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+.hajj-simulator-stage p {
+    font-size: 1.2rem;
+    text-align: center;
+    max-width: 80%;
+}
+
+.word-scramble-word {
+    letter-spacing: 0.5rem;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #4A5568;
+    text-align: center;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+}
